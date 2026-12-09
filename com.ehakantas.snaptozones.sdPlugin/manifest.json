@@ -1,0 +1,101 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"Name": "SnapToZones",
+	"Version": "0.1.0.0",
+	"Author": "Erol Hakan Taş",
+	"Description": "Snap windows into the zones you saved in SnapToZones, from Stream Deck keys and dials.",
+	"UUID": "com.ehakantas.snaptozones",
+	"Category": "SnapToZones",
+	"CategoryIcon": "imgs/plugin/category-icon",
+	"Icon": "imgs/plugin/marketplace",
+	"CodePath": "bin/plugin.js",
+	"SDKVersion": 3,
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Nodejs": {
+		"Version": "24",
+		"Debug": "enabled"
+	},
+	"Actions": [
+		{
+			"Name": "Snap to zone",
+			"UUID": "com.ehakantas.snaptozones.snap",
+			"Icon": "imgs/actions/snap",
+			"Tooltip": "Moves the active window, or a chosen app's window, into a SnapToZones zone.",
+			"PropertyInspectorPath": "ui/snap.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/snap-key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Next zone",
+			"UUID": "com.ehakantas.snaptozones.next",
+			"Icon": "imgs/actions/next",
+			"Tooltip": "Moves the window to the next zone of its monitor's layout.",
+			"PropertyInspectorPath": "ui/next.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/next-key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Previous size",
+			"UUID": "com.ehakantas.snaptozones.restore",
+			"Icon": "imgs/actions/restore",
+			"Tooltip": "Gives a snapped window back its size and place from before it was snapped.",
+			"PropertyInspectorPath": "ui/restore.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/restore-key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Zone dial",
+			"UUID": "com.ehakantas.snaptozones.dial",
+			"Icon": "imgs/actions/dial",
+			"Tooltip": "Rotate to pick a zone, press or tap to snap the window there (Stream Deck +).",
+			"PropertyInspectorPath": "ui/dial.html",
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "layouts/zone-dial.json",
+				"Icon": "imgs/actions/dial",
+				"TriggerDescription": {
+					"Rotate": "Pick zone",
+					"Push": "Snap window",
+					"Touch": "Snap window",
+					"LongTouch": "Maximize"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/actions/snap-key"
+				}
+			]
+		}
+	]
+}

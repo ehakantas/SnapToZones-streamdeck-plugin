@@ -1,0 +1,32 @@
+{
+  "name": "snaptozones-streamdeck-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stream Deck plugin that snaps windows into the zones saved by SnapToZones.",
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c && node scripts/copy-native.mjs",
+    "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart com.ehakantas.snaptozones\"",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "pack": "npm run build && streamdeck pack com.ehakantas.snaptozones.sdPlugin --output dist --force"
+  },
+  "devDependencies": {
+    "@elgato/cli": "1.10.6",
+    "@rollup/plugin-commonjs": "^29.0.2",
+    "@rollup/plugin-node-resolve": "^15.2.2",
+    "@rollup/plugin-terser": "^1.0.0",
+    "@rollup/plugin-typescript": "^12.1.0",
+    "@tsconfig/node20": "^20.1.2",
+    "@types/node": "~24.1.0",
+    "rollup": "^4.0.2",
+    "tslib": "^2.6.2",
+    "typescript": "^5.2.2",
+    "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "3.0.7",
+    "koffi": "3.4.1",
+    "@elgato/utils": "0.7.1"
+  }
+}

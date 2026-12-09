@@ -1,0 +1,10 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/layout.json",
+	"id": "zone-dial",
+	"items": [
+		{ "key": "title", "type": "text", "rect": [10, 6, 120, 20], "font": { "size": 13, "weight": 600 }, "alignment": "left", "color": "#9aa3b2" },
+		{ "key": "pos", "type": "text", "rect": [130, 6, 60, 20], "font": { "size": 13, "weight": 600 }, "alignment": "right", "color": "#e5e7eb" },
+		{ "key": "map", "type": "pixmap", "rect": [10, 34, 84, 52] },
+		{ "key": "zone", "type": "text", "rect": [100, 40, 94, 40], "font": { "size": 15, "weight": 700 }, "alignment": "left", "color": "#ffffff" }
+	]
+}
