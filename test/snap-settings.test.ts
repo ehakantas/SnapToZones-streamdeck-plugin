@@ -29,7 +29,7 @@ describe("parseSnapSettings", () => {
 	});
 });
 
-describe("resolveLayouts (same rules as AppSettings.ResolveLayouts)", () => {
+describe("resolveLayouts", () => {
 	const s = parseSnapSettings(text);
 	it("uses the monitor's own list", () => {
 		expect(resolveLayouts(s, MON1).map((l) => l.id)).toEqual(["layout-eee55575"]);

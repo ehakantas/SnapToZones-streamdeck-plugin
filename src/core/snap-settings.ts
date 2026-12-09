@@ -12,7 +12,7 @@ const EPSILON = 1e-9;
 const isNonEmptyString = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 const isFiniteNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
-/** Same rule as SnapToZones.Core.Zone.IsValid. */
+/** Whether a zone fits inside the work area. */
 export function isValidZone(z: Zone): boolean {
 	return (
 		isNonEmptyString(z.id) &&
@@ -25,7 +25,7 @@ export function isValidZone(z: Zone): boolean {
 	);
 }
 
-/** Same rule as SnapToZones.Core.Layout.IsValid. */
+/** Whether a layout has an id, a name and valid zones. */
 export function isValidLayout(l: Layout): boolean {
 	return (
 		isNonEmptyString(l.id) &&
@@ -76,8 +76,7 @@ export function parseSnapSettings(text: string): SnapSettings {
 }
 
 /**
- * The layouts a monitor shows. Same rule as SnapToZones.Core.AppSettings.ResolveLayouts: a monitor that was
- * never configured shows the first layout; a configured one shows exactly its list (which may be empty).
+ * The layouts a monitor shows. A monitor that was never configured shows the first layout; a configured one shows exactly its list (which may be empty).
  * SnapToZones also accepts an entry keyed by the old GDI name (\\.\DISPLAYn), so that is tried second.
  */
 export function resolveLayouts(settings: SnapSettings, deviceId: string, gdiName?: string): Layout[] {

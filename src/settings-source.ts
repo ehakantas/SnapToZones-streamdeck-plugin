@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseSnapSettings, type SnapSettings } from "./core/snap-settings";
 
-/** Package identity of the Microsoft Store build (packaging/store-identity.json in SnapToZones). */
+/** Package identity of the Microsoft Store build. */
 const STORE_PACKAGE_PREFIX = "ErolHakanTa.SnapToZones_";
 
 /**

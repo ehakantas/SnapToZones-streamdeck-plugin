@@ -15,7 +15,7 @@ function restoreForMove(hwnd: number): void {
 /**
  * Moves a window so that its visible frame covers the target. Returns the visible frame it had before
  * (after restoring), or null when Windows refused (e.g. an elevated window, which a normal process
- * cannot move). Mirrors SnapToZones.App.WindowMover.MoveTo.
+ * cannot move).
  */
 export function moveTo(hwnd: number, visibleTarget: PixelRect, activate: boolean): PixelRect | null {
 	restoreForMove(hwnd);
@@ -31,7 +31,7 @@ export function moveTo(hwnd: number, visibleTarget: PixelRect, activate: boolean
 
 /**
  * Maximizes the window on the monitor with the given work area: first placed inside that monitor so Windows
- * maximizes it there. Mirrors SnapToZones.App.WindowMover.MaximizeOn.
+ * maximizes it there.
  */
 export async function maximizeOn(hwnd: number, workArea: PixelRect, activate: boolean): Promise<boolean> {
 	restoreForMove(hwnd);

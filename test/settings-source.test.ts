@@ -23,7 +23,7 @@ function write(file: string, mtimeSec: number) {
 }
 
 describe("locating settings.json", () => {
-	it("uses %AppData%\\SnapToZones\\settings.json (where the Store build writes on the tested PC)", () => {
+	it("uses %AppData%\\SnapToZones\\settings.json", () => {
 		const { env } = tempEnv();
 		const roaming = path.join(env.APPDATA, "SnapToZones", "settings.json");
 		write(roaming, 1000);

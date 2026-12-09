@@ -14,7 +14,7 @@ function roundEdge(fraction: number, length: number): number {
 
 /**
  * Maps a zone onto a work area. Edges are rounded individually, so zones that share an edge
- * also share it in pixels. Mirrors SnapToZones.Core.ZoneGeometry.ToPixels.
+ * also share it in pixels.
  */
 export function zoneToPixels(zone: Zone, workArea: PixelRect): PixelRect {
 	const l = workArea.left + roundEdge(zone.x, workArea.width);
@@ -27,7 +27,6 @@ export function zoneToPixels(zone: Zone, workArea: PixelRect): PixelRect {
 /**
  * Windows 10/11 windows have an invisible resize border, so the rectangle SetWindowPos places is
  * larger than the visible frame. Converts a target for the visible frame into the window rectangle.
- * Mirrors SnapToZones.Core.FrameCompensation.ToWindowRect.
  */
 export function toWindowRect(visibleTarget: PixelRect, windowRect: PixelRect, visibleFrame: PixelRect): PixelRect {
 	const leftInset = visibleFrame.left - windowRect.left;
