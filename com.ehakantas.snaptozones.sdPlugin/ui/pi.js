@@ -68,7 +68,7 @@
 	// ----- helpers over the data -----
 	const monitorById = (id) => data.monitors.find((m) => m.id === id);
 	const layoutById = (id) => data.layouts.find((l) => l.id === id);
-	const monitorName = (m) => `Monitör ${m.number}${m.primary ? " (ana)" : ""} · ${m.width}×${m.height}`;
+	const monitorName = (m) => `Monitor ${m.number}${m.primary ? " (primary)" : ""} · ${m.width}×${m.height}`;
 	const zoneName = (layout, zone) => (/^zone-\d+$/i.test(zone.id) ? `${layout.zones.indexOf(zone) + 1}/${layout.zones.length}` : zone.id);
 
 	/** Layouts for the chosen monitor first (as SnapToZones shows them), then the rest. */
@@ -100,41 +100,41 @@
 	function renderTarget(root) {
 		const isApp = settings.target === "app";
 		root.append(
-			el("div", { class: "row" }, el("div", { class: "label", text: "Hedef" }),
+			el("div", { class: "row" }, el("div", { class: "label", text: "Target" }),
 				el("div", { class: "seg" },
-					el("button", { type: "button", "aria-pressed": String(!isApp), text: "Aktif pencere", onclick: () => save({ target: "active" }) }),
-					el("button", { type: "button", "aria-pressed": String(isApp), text: "Belirli uygulama", onclick: () => save({ target: "app" }) }))));
+					el("button", { type: "button", "aria-pressed": String(!isApp), text: "Active window", onclick: () => save({ target: "active" }) }),
+					el("button", { type: "button", "aria-pressed": String(isApp), text: "Specific app", onclick: () => save({ target: "app" }) }))));
 		if (!isApp) return;
 
 		const current = settings.app;
 		const currentKey = current ? (current.packageFamily ? `pkg:${current.packageFamily.toLowerCase()}` : `exe:${current.exeName}`) : "";
-		const select = el("select", { id: "app", "aria-label": "Uygulama" });
-		select.append(el("option", { value: "", text: "— Uygulama seç —" }));
+		const select = el("select", { id: "app", "aria-label": "App" });
+		select.append(el("option", { value: "", text: "— Choose an app —" }));
 		let found = false;
 		for (const a of data.apps) {
 			const title = a.title && a.title !== a.identity.displayName ? ` — ${a.title.slice(0, 40)}` : "";
 			select.append(el("option", { value: a.key, text: `${a.identity.displayName}${title}`, selected: a.key === currentKey }));
 			if (a.key === currentKey) found = true;
 		}
-		if (current && !found) select.append(el("option", { value: currentKey, text: `${current.displayName} (şu an kapalı)`, selected: true }));
+		if (current && !found) select.append(el("option", { value: currentKey, text: `${current.displayName} (not running)`, selected: true }));
 		select.addEventListener("change", () => {
 			const a = data.apps.find((x) => x.key === select.value);
 			if (a) save({ app: a.identity });
 			else if (!select.value) save({ app: undefined });
 		});
 		root.append(
-			el("div", { class: "row" }, el("label", { class: "label", for: "app", text: "Uygulama" }),
-				el("div", { class: "inline" }, select, el("button", { type: "button", class: "btn small", title: "Listeyi yenile", "aria-label": "Listeyi yenile", text: "↻", onclick: requestData }))));
+			el("div", { class: "row" }, el("label", { class: "label", for: "app", text: "App" }),
+				el("div", { class: "inline" }, select, el("button", { type: "button", class: "btn small", title: "Refresh list", "aria-label": "Refresh list", text: "↻", onclick: requestData }))));
 		if (current) {
 			const id = current.packageFamily || current.exeName;
-			const kind = current.packageFamily ? "Store paketi ailesi (sürüm içermez)" : `Program dosya adı (klasör yolu kullanılmaz; yedek: “${current.stem}”)`;
-			root.append(el("div", { class: "row top" }, el("div", { class: "label", text: "Tanıma" }), el("div", {}, el("div", { class: "mono", text: id }), el("div", { class: "hint", text: kind }))));
+			const kind = current.packageFamily ? "Store package family (version-independent)" : `Program file name (folder path not used; fallback: “${current.stem}”)`;
+			root.append(el("div", { class: "row top" }, el("div", { class: "label", text: "Match by" }), el("div", {}, el("div", { class: "mono", text: id }), el("div", { class: "hint", text: kind }))));
 		}
 		root.append(
-			selectRow("multi", "Birden çok pencere", settings.multi || "recent", [["recent", "En son kullanılan pencere"], ["cycle", "Her basışta sıradaki pencere"]], (v) => save({ multi: v })),
-			selectRow("whenClosed", "Uygulama kapalıysa", settings.whenClosed || "alert", [["alert", "Tuşta uyarı göster"], ["launch", "Başlat, açılınca taşı"]], (v) => save({ whenClosed: v })),
-			el("div", { class: "row" }, el("div", { class: "label", text: "Öne getir" }),
-				el("label", { class: "inline" }, el("input", { type: "checkbox", id: "front", checked: settings.bringToFront !== false, onchange: (e) => save({ bringToFront: e.target.checked }) }), el("span", { text: "Taşıdıktan sonra pencereyi öne getir" }))));
+			selectRow("multi", "Multiple windows", settings.multi || "recent", [["recent", "Most recently used window"], ["cycle", "Next window on each press"]], (v) => save({ multi: v })),
+			selectRow("whenClosed", "If app is closed", settings.whenClosed || "alert", [["alert", "Show alert on key"], ["launch", "Launch, then move"]], (v) => save({ whenClosed: v })),
+			el("div", { class: "row" }, el("div", { class: "label", text: "Bring to front" }),
+				el("label", { class: "inline" }, el("input", { type: "checkbox", id: "front", checked: settings.bringToFront !== false, onchange: (e) => save({ bringToFront: e.target.checked }) }), el("span", { text: "Bring the window to front after moving" }))));
 	}
 
 	function selectRow(id, label, value, options, onChange) {
@@ -153,10 +153,10 @@
 		} });
 		for (const m of data.monitors) s.append(el("option", { value: m.id, text: monitorName(m), selected: m.id === settings.monitor }));
 		if (settings.monitor && settings.monitor !== CURRENT && !monitorById(settings.monitor)) {
-			s.append(el("option", { value: settings.monitor, text: "Bağlı olmayan monitör", selected: true }));
+			s.append(el("option", { value: settings.monitor, text: "Disconnected monitor", selected: true }));
 		}
-		if (allowCurrent) s.append(el("option", { value: CURRENT, text: "Pencerenin bulunduğu monitör", selected: settings.monitor === CURRENT }));
-		return el("div", { class: "row" }, el("label", { class: "label", for: "monitor", text: "Monitör" }), s);
+		if (allowCurrent) s.append(el("option", { value: CURRENT, text: "Window's current monitor", selected: settings.monitor === CURRENT }));
+		return el("div", { class: "row" }, el("label", { class: "label", for: "monitor", text: "Monitor" }), s);
 	}
 
 	function layoutSelect(monitorId, withDefault) {
@@ -168,22 +168,22 @@
 		const { mine, rest } = monitorId && monitorId !== CURRENT ? layoutGroups(monitorId) : { mine: [], rest: data.layouts };
 		const add = (parent, l) => parent.append(el("option", { value: l.id, text: l.name, selected: l.id === settings.layoutId }));
 		if (mine.length) {
-			const g = el("optgroup", { label: "Bu monitörün layout'ları" });
+			const g = el("optgroup", { label: "Layouts for this monitor" });
 			mine.forEach((l) => add(g, l));
 			s.append(g);
 			if (rest.length) {
-				const g2 = el("optgroup", { label: "Diğer layout'lar" });
+				const g2 = el("optgroup", { label: "Other layouts" });
 				rest.forEach((l) => add(g2, l));
 				s.append(g2);
 			}
 		} else rest.forEach((l) => add(s, l));
-		if (settings.layoutId && !layoutById(settings.layoutId)) s.append(el("option", { value: settings.layoutId, text: "Silinmiş layout", selected: true }));
+		if (settings.layoutId && !layoutById(settings.layoutId)) s.append(el("option", { value: settings.layoutId, text: "Deleted layout", selected: true }));
 		return el("div", { class: "row" }, el("label", { class: "label", for: "layout", text: "Layout" }), s);
 	}
 
 	function zonePicker(label, allowMax) {
 		const layout = layoutById(settings.layoutId);
-		const map = el("div", { class: "map", role: "group", "aria-label": "Zone haritası" });
+		const map = el("div", { class: "map", role: "group", "aria-label": "Zone map" });
 		if (layout) {
 			layout.zones.forEach((z, i) => {
 				map.append(el("button", {
@@ -197,9 +197,9 @@
 			});
 		}
 		const chosen = layout && layout.zones.find((z) => z.id === settings.zoneId);
-		const info = settings.zoneId === MAX ? "Seçili: tam ekran" : chosen ? `Seçili: ${zoneName(layout, chosen)}` : layout ? "Haritada bir alana tıkla" : "Önce bir layout seç";
+		const info = settings.zoneId === MAX ? "Selected: maximize" : chosen ? `Selected: ${zoneName(layout, chosen)}` : layout ? "Click an area on the map" : "Choose a layout first";
 		const extra = allowMax
-			? el("button", { type: "button", class: "btn small", "aria-pressed": String(settings.zoneId === MAX), text: "Tam ekran", onclick: () => save({ zoneId: MAX }) })
+			? el("button", { type: "button", class: "btn small", "aria-pressed": String(settings.zoneId === MAX), text: "Maximize", onclick: () => save({ zoneId: MAX }) })
 			: null;
 		return el("div", { class: "row top" }, el("div", { class: "label", text: label }),
 			el("div", {}, map, el("div", { class: "inline", style: "margin-top:4px;justify-content:space-between" }, el("span", { class: "hint", text: info }), extra)));
@@ -210,10 +210,16 @@
 			el("input", { type: "text", id, value: settings[key] || "", placeholder, onchange: (e) => save({ [key]: e.target.value || undefined }) }));
 	}
 
+	const DISPLAY_MODES = [["internal", "PC screen only"], ["clone", "Duplicate"], ["extend", "Extend"], ["external", "Second screen only"]];
+
+	function displayHint() {
+		return el("div", { class: "status", text: "Same modes as the Windows Win+P menu." });
+	}
+
 	function statusLine() {
 		const f = data.settingsFile || {};
 		return el("div", { class: "status" },
-			f.path ? el("span", {}, "Ayar dosyası: ", f.path, " ", el("span", { class: "ok", text: "· bulundu" })) : el("span", { class: "bad", text: f.error || "SnapToZones ayarları bekleniyor…" }));
+			f.path ? el("span", {}, "Settings file: ", f.path, " ", el("span", { class: "ok", text: "· found" })) : el("span", { class: "bad", text: f.error || "Waiting for SnapToZones settings…" }));
 	}
 
 	function render() {
@@ -221,24 +227,33 @@
 		const focusedId = document.activeElement && document.activeElement.id;
 		root.replaceChildren();
 		if (has("dial")) {
-			root.append(selectRow("mode", "Dial modu", settings.mode || "zones", [["zones", "Zone seç ve yerleştir"], ["monitors", "Pencereyi monitörler arası taşı"]], (v) => save({ mode: v })));
+			root.append(selectRow("mode", "Dial mode", settings.mode || "zones", [["zones", "Pick a zone and place"], ["monitors", "Move window between monitors"]], (v) => save({ mode: v })));
 		}
 		if (has("target")) renderTarget(root);
 		if (has("placement")) {
-			root.append(monitorSelect(true), layoutSelect(settings.monitor), zonePicker("Zone", true), textRow("label", "Tuş yazısı", "label", "Boşsa zone sırası"));
+			root.append(monitorSelect(true), layoutSelect(settings.monitor), zonePicker("Zone", true), textRow("label", "Key label", "label", "Empty: zone number"));
 		}
 		if (has("dial") && settings.mode !== "monitors") {
-			root.append(monitorSelect(true), layoutSelect(settings.monitor), zonePicker("Başlangıç zone'u", false),
-				selectRow("longTouch", "Uzun dokunuş", settings.longTouch || "maximize", [["maximize", "Tam ekran yap"], ["none", "Hiçbir şey"]], (v) => save({ longTouch: v })));
+			root.append(monitorSelect(true), layoutSelect(settings.monitor), zonePicker("Start zone", false),
+				selectRow("longTouch", "Long touch", settings.longTouch || "maximize", [["maximize", "Maximize"], ["none", "Nothing"]], (v) => save({ longTouch: v })));
 		}
-		if (has("dial")) root.append(textRow("title", "Başlık", "title", "Boşsa monitör adı"));
+		if (has("dial")) root.append(textRow("title", "Title", "title", "Empty: monitor name"));
 		if (has("next")) {
-			root.append(layoutSelect(undefined, "Pencerenin monitöründeki ilk layout"),
-				selectRow("direction", "Yön", settings.direction || "next", [["next", "Sonraki zone"], ["previous", "Önceki zone"]], (v) => save({ direction: v })),
-				textRow("label", "Tuş yazısı", "label", ""));
+			root.append(layoutSelect(undefined, "First layout of the window's monitor"),
+				selectRow("direction", "Direction", settings.direction || "next", [["next", "Next zone"], ["previous", "Previous zone"]], (v) => save({ direction: v })),
+				textRow("label", "Key label", "label", ""));
 		}
-		if (has("restore")) root.append(textRow("label", "Tuş yazısı", "label", "Önceki boyut"));
-		root.append(statusLine());
+		if (has("restore")) root.append(textRow("label", "Key label", "label", "Prev. size"));
+		if (has("display")) {
+			root.append(selectRow("mode", "Mode", settings.mode || "extend", DISPLAY_MODES, (v) => save({ mode: v })),
+				textRow("label", "Key label", "label", "Empty: mode name"), displayHint());
+		}
+		if (has("displaytoggle")) {
+			root.append(selectRow("modeA", "Mode 1", settings.modeA || "extend", DISPLAY_MODES, (v) => save({ modeA: v })),
+				selectRow("modeB", "Mode 2", settings.modeB || "clone", DISPLAY_MODES, (v) => save({ modeB: v })),
+				textRow("label", "Key label", "label", "Empty: current mode"), displayHint());
+		}
+		if (!has("display") && !has("displaytoggle")) root.append(statusLine());
 		if (focusedId && $(focusedId)) $(focusedId).focus();
 	}
 })();

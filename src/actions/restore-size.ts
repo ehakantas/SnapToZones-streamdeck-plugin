@@ -38,5 +38,5 @@ export class RestoreSizeAction extends SingletonAction<RestoreSettings> {
 
 async function render(a: Action<RestoreSettings>, s: RestoreSettings): Promise<void> {
 	if (!a.isKey()) return;
-	await a.setImage(svgUri(keySvg({ badge: "A", label: s.label || "Önceki boyut", selected: -1, icon: "restore", app: s.target === "app" ? s.app?.displayName : undefined })));
+	await a.setImage(svgUri(keySvg({ badge: "A", label: s.label || "Prev. size", selected: -1, icon: "restore", app: s.target === "app" ? s.app?.displayName : undefined })));
 }

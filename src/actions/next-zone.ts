@@ -54,6 +54,6 @@ export class NextZoneAction extends SingletonAction<NextZoneSettings> {
 
 async function render(a: Action<NextZoneSettings>, s: NextZoneSettings): Promise<void> {
 	if (!a.isKey()) return;
-	const label = s.label || (s.direction === "previous" ? "Önceki zone" : "Sonraki zone");
+	const label = s.label || (s.direction === "previous" ? "Prev. zone" : "Next zone");
 	await a.setImage(svgUri(keySvg({ badge: "A", label, selected: -1, icon: "cycle", app: s.target === "app" ? s.app?.displayName : undefined })));
 }

@@ -186,10 +186,10 @@ export class ZoneDialAction extends SingletonAction<ZoneDialSettings> {
 		}
 		const monitors = snapService.monitors();
 		const monitor = !s.monitor || s.monitor === CURRENT_MONITOR ? undefined : monitors.find((m) => m.deviceId === s.monitor);
-		const title = s.title || (!s.monitor || s.monitor === CURRENT_MONITOR ? "Aktif monitör" : monitor ? `Monitör ${monitor.number}` : "Monitör yok");
+		const title = s.title || (!s.monitor || s.monitor === CURRENT_MONITOR ? "Active monitor" : monitor ? `Monitor ${monitor.number}` : "No monitor");
 		const layout = findLayout(snapService.settings, s.layoutId);
 		if (!layout) {
-			await a.setFeedback({ title, pos: "", map: svgUri(stripMapSvg(undefined, -1, true)), zone: s.layoutId ? "Layout yok" : "Ayarla" });
+			await a.setFeedback({ title, pos: "", map: svgUri(stripMapSvg(undefined, -1, true)), zone: s.layoutId ? "No layout" : "Set up" });
 			return;
 		}
 		const st = this.#get(a.id, s);
@@ -206,10 +206,10 @@ export class ZoneDialAction extends SingletonAction<ZoneDialSettings> {
 		if (!a.isDial()) return;
 		const count = snapService.monitors().length;
 		await a.setFeedback({
-			title: s.title || "Monitör değiştir",
-			pos: current ? `${current.number}/${count}` : `${count} monitör`,
+			title: s.title || "Move monitor",
+			pos: current ? `${current.number}/${count}` : `${count} monitors`,
 			map: svgUri(stripMapSvg(layout, -1, !layout)),
-			zone: current ? `Monitör ${current.number}` : "Çevir",
+			zone: current ? `Monitor ${current.number}` : "Turn",
 		});
 	}
 }

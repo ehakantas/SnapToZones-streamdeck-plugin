@@ -85,7 +85,7 @@ export class SettingsSource {
 			const changed = this.#path !== null || this.#error === null;
 			this.#path = null;
 			this.#mtime = 0;
-			this.#error = "SnapToZones ayar dosyası bulunamadı (SnapToZones kurulu ve en az bir kez açılmış olmalı).";
+			this.#error = "SnapToZones settings file not found (SnapToZones must be installed and opened at least once).";
 			if (changed) this.#emit();
 			return changed;
 		}
@@ -105,7 +105,7 @@ export class SettingsSource {
 			return true;
 		} catch (e) {
 			// Possibly caught mid-replace: keep the last good settings and try again on the next tick.
-			this.#error = `settings.json okunamadı: ${(e as Error).message}`;
+			this.#error = `Could not read settings.json: ${(e as Error).message}`;
 			return false;
 		}
 	}

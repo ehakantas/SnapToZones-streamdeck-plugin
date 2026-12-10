@@ -1,9 +1,9 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"Name": "SnapToZones",
-	"Version": "0.1.0.0",
+	"Version": "0.2.0.0",
 	"Author": "Erol Hakan Taş",
-	"Description": "Snap windows into the zones you saved in SnapToZones, from Stream Deck keys and dials.",
+	"Description": "Snap windows into the zones you saved in SnapToZones, and switch the Windows display mode, from Stream Deck keys and dials.",
 	"UUID": "com.ehakantas.snaptozones",
 	"Category": "SnapToZones",
 	"CategoryIcon": "imgs/plugin/category-icon",
@@ -94,6 +94,38 @@
 			"States": [
 				{
 					"Image": "imgs/actions/snap-key"
+				}
+			]
+		},
+		{
+			"Name": "Display mode",
+			"UUID": "com.ehakantas.snaptozones.displaymode",
+			"Icon": "imgs/actions/display",
+			"Tooltip": "Sets the Windows projection mode (PC screen only, Duplicate, Extend, Second screen only).",
+			"PropertyInspectorPath": "ui/display.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/display-key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Display mode toggle",
+			"UUID": "com.ehakantas.snaptozones.displaytoggle",
+			"Icon": "imgs/actions/display-toggle",
+			"Tooltip": "Switches the Windows projection mode between two chosen modes.",
+			"PropertyInspectorPath": "ui/display-toggle.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/display-toggle-key",
+					"ShowTitle": false
 				}
 			]
 		}

@@ -58,12 +58,12 @@ async function render(a: Action<SnapKeySettings>, s: SnapKeySettings): Promise<v
 	const badge = !s.monitor || s.monitor === CURRENT_MONITOR ? "A" : monitor ? String(monitor.number) : "?";
 	const app = s.target === "app" ? s.app?.displayName : undefined;
 	if (s.zoneId === MAXIMIZE) {
-		await a.setImage(svgUri(keySvg({ badge, label: s.label || "Tam ekran", selected: -1, icon: "max", app })));
+		await a.setImage(svgUri(keySvg({ badge, label: s.label || "Maximize", selected: -1, icon: "max", app })));
 		return;
 	}
 	const layout = findLayout(snapService.settings, s.layoutId);
 	const zone = layout?.zones.find((z) => z.id === s.zoneId);
 	const missing = !layout || !zone || (!!s.monitor && s.monitor !== CURRENT_MONITOR && !monitor);
-	const label = s.label || (layout && zone ? zoneLabel(layout, zone) : s.layoutId ? "Yok" : "Ayarla");
+	const label = s.label || (layout && zone ? zoneLabel(layout, zone) : s.layoutId ? "Missing" : "Set up");
 	await a.setImage(svgUri(keySvg({ badge, label, layout, selected: layout && zone ? layout.zones.indexOf(zone) : -1, app, missing })));
 }

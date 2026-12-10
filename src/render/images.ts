@@ -1,3 +1,4 @@
+import type { DisplayMode } from "../core/display-mode";
 import type { Layout } from "../core/types";
 
 const BLUE = "#3b82f6";
@@ -47,24 +48,37 @@ export type KeyImage = {
 	app?: string;
 	/** Grey map with a question mark: the layout, zone or monitor is gone. */
 	missing?: boolean;
+	/** Draws a projection mode (two monitors) instead of a zone map. */
+	display?: DisplayMode;
+	/** Green dot top-right: this mode is on now. */
+	active?: boolean;
+	/** Swap arrows in place of the top-left badge text. */
+	swapBadge?: boolean;
+	/** Small second line under the label. */
+	sub?: string;
 };
 
 /** A 144×144 key image. */
 export function keySvg(k: KeyImage): string {
 	const out: string[] = [`<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">`, `<rect width="144" height="144" fill="#111318"/>`];
-	out.push(`<text x="14" y="28" font-family="${FONT}" font-size="20" font-weight="700" fill="#9aa3b2">${esc(k.badge)}</text>`);
+	if (k.swapBadge) out.push(`<path d="M14 16h20M29 11l5 5-5 5M34 30H14M19 25l-5 5 5 5" fill="none" stroke="#9aa3b2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`);
+	else out.push(`<text x="14" y="28" font-family="${FONT}" font-size="20" font-weight="700" fill="#9aa3b2">${esc(k.badge)}</text>`);
+	if (k.active) out.push(`<circle cx="124" cy="20" r="8" fill="#22c55e"/>`);
 	if (k.app) {
 		const initial = esc(k.app.trim().charAt(0).toUpperCase() || "?");
 		out.push(`<rect x="102" y="10" width="30" height="30" rx="8" fill="${badgeColor(k.app)}"/>`);
 		out.push(`<text x="117" y="31" text-anchor="middle" font-family="${FONT}" font-size="17" font-weight="800" fill="#ffffff">${initial}</text>`);
 	}
-	if (k.icon) {
+	if (k.display) {
+		out.push(`<g transform="translate(20 ${k.sub ? 36 : 44})">${displaySvg(k.display)}</g>`);
+	} else if (k.icon) {
 		out.push(iconSvg(k.icon));
 	} else {
 		out.push(zoneMap(k.layout, k.selected, 26, 44, 92, 56, k.missing));
 		if (k.missing) out.push(`<text x="72" y="82" text-anchor="middle" font-family="${FONT}" font-size="26" font-weight="800" fill="#9aa3b2">?</text>`);
 	}
-	out.push(`<text x="72" y="128" text-anchor="middle" font-family="${FONT}" font-size="18" font-weight="600" fill="#e5e7eb">${esc(truncate(k.label, 12))}</text>`);
+	out.push(`<text x="72" y="${k.sub ? 114 : 128}" text-anchor="middle" font-family="${FONT}" font-size="18" font-weight="600" fill="#e5e7eb">${esc(truncate(k.label, 12))}</text>`);
+	if (k.sub) out.push(`<text x="72" y="134" text-anchor="middle" font-family="${FONT}" font-size="14" font-weight="600" fill="#9aa3b2">${esc(truncate(k.sub, 16))}</text>`);
 	out.push(`</svg>`);
 	return out.join("");
 }
@@ -78,6 +92,28 @@ function iconSvg(icon: "max" | "cycle" | "restore"): string {
 			return `${g} stroke="#e5e7eb"><path d="M8 16a12 10 0 0 1 22-5"/><path d="M30 5v6h-6"/><path d="M32 16a12 10 0 0 1-22 5"/><path d="M10 27v-6h6"/></g>`;
 		case "restore":
 			return `${g} stroke="#e5e7eb"><rect x="12" y="10" width="22" height="16" rx="2"/><path d="M6 20V6h20"/><path d="M4 9l2-3 2 3"/></g>`;
+	}
+}
+
+/** Two monitors showing a projection mode, in a 104×58 box. */
+export function displaySvg(mode: DisplayMode): string {
+	const on = (x: number) => `<rect x="${x}" y="2" width="44" height="32" rx="4" fill="${BLUE}"/>`;
+	const off = (x: number) => `<rect x="${x}" y="3" width="42" height="30" rx="4" fill="none" stroke="#4b5563" stroke-width="3"/>`;
+	const stand = (x: number, lit: boolean) => `<path d="M${x + 22} 34v10M${x + 13} 48h18" stroke="${lit ? "#9aa3b2" : "#4b5563"}" stroke-width="3" stroke-linecap="round"/>`;
+	const num = (x: number, n: string) => `<text x="${x + 22}" y="25" text-anchor="middle" font-family="${FONT}" font-size="19" font-weight="700" fill="#ffffff">${n}</text>`;
+	switch (mode) {
+		case "internal":
+			return on(2) + stand(2, true) + off(58) + stand(58, false) + num(2, "1");
+		case "external":
+			return off(2) + stand(2, false) + on(58) + stand(58, true) + num(58, "2");
+		case "clone":
+			return on(2) + stand(2, true) + on(58) + stand(58, true) + num(2, "1") + num(58, "1");
+		case "extend":
+			return (
+				on(2) + stand(2, true) +
+				`<rect x="59.5" y="3.5" width="41" height="29" rx="4" fill="#1e3a8a" stroke="${BLUE}" stroke-width="3"/>` + stand(58, true) +
+				`<path d="M34 18h34M61 11l7 7-7 7" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`
+			);
 	}
 }
 
