@@ -38,3 +38,24 @@ export function togglePair(a: unknown, b: unknown): [DisplayMode, DisplayMode] {
 export function toggleTarget(current: DisplayMode | null, pair: [DisplayMode, DisplayMode]): DisplayMode {
 	return current === pair[0] ? pair[1] : pair[0];
 }
+
+/** The ticked modes of a cycle key, in Win+P order; defaults to Duplicate and Extend. */
+export function cycleList(modes: unknown): DisplayMode[] {
+	if (!Array.isArray(modes)) return ["clone", "extend"];
+	return DISPLAY_MODES.filter((m) => modes.includes(m));
+}
+
+/**
+ * Where a cycle key goes from the current mode: the next ticked mode after it in Win+P order,
+ * wrapping around. From an unknown mode it goes to the first ticked one.
+ */
+export function cycleTarget(current: DisplayMode | null, list: readonly DisplayMode[]): DisplayMode | null {
+	if (list.length === 0) return null;
+	if (!current) return list[0];
+	const from = DISPLAY_MODES.indexOf(current);
+	for (let i = 1; i <= DISPLAY_MODES.length; i++) {
+		const m = DISPLAY_MODES[(from + i) % DISPLAY_MODES.length];
+		if (list.includes(m)) return m;
+	}
+	return list[0];
+}

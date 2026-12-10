@@ -253,7 +253,17 @@
 				selectRow("modeB", "Mode 2", settings.modeB || "clone", DISPLAY_MODES, (v) => save({ modeB: v })),
 				textRow("label", "Key label", "label", "Empty: current mode"), displayHint());
 		}
-		if (!has("display") && !has("displaytoggle")) root.append(statusLine());
+		if (has("displaycycle")) {
+			const ticked = Array.isArray(settings.modes) ? settings.modes : ["clone", "extend"];
+			const boxes = DISPLAY_MODES.map(([v, t]) =>
+				el("label", { class: "inline" },
+					el("input", { type: "checkbox", id: `mode-${v}`, checked: ticked.includes(v), onchange: (e) => save({ modes: DISPLAY_MODES.map(([m]) => m).filter((m) => (m === v ? e.target.checked : ticked.includes(m))) }) }),
+					el("span", { text: t })));
+			root.append(el("div", { class: "row top" }, el("div", { class: "label", text: "Modes" }), el("div", {}, ...boxes,
+					ticked.length < 2 ? el("div", { class: "hint", style: "color:#fbbf24", text: "Tick at least two modes." }) : null)),
+				textRow("label", "Key label", "label", "Empty: current mode"), displayHint());
+		}
+		if (!has("display") && !has("displaytoggle") && !has("displaycycle")) root.append(statusLine());
 		if (focusedId && $(focusedId)) $(focusedId).focus();
 	}
 })();

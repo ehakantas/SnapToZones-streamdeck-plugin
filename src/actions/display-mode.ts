@@ -1,10 +1,11 @@
 import streamDeck, { action, type Action, type DidReceiveSettingsEvent, type KeyDownEvent, SingletonAction, type WillAppearEvent, type WillDisappearEvent } from "@elgato/streamdeck";
-import { type DisplayMode, isDisplayMode, MODE_LABELS, toggleTarget, togglePair } from "../core/display-mode";
+import { cycleList, cycleTarget, type DisplayMode, isDisplayMode, MODE_LABELS, toggleTarget, togglePair } from "../core/display-mode";
 import { keySvg, svgUri } from "../render/images";
 import { getDisplayMode, setDisplayMode } from "../win/display";
 
 export type DisplayModeSettings = { mode?: DisplayMode; label?: string };
 export type DisplayToggleSettings = { modeA?: DisplayMode; modeB?: DisplayMode; label?: string };
+export type DisplayCycleSettings = { modes?: DisplayMode[]; label?: string };
 
 /** How often the keys re-read the projection mode, so they follow changes made with Win+P too. */
 const POLL_MS = 2000;
@@ -28,7 +29,7 @@ async function refreshAll(): Promise<void> {
 	const mode = readMode();
 	if (mode === current) return;
 	current = mode;
-	await Promise.all([displayModeAction.renderAll(), displayToggleAction.renderAll()]);
+	await Promise.all([displayModeAction.renderAll(), displayToggleAction.renderAll(), displayCycleAction.renderAll()]);
 }
 
 function startPolling(): void {
@@ -47,7 +48,7 @@ function stopPolling(): void {
 	}
 }
 
-async function apply(a: Action<DisplayModeSettings> | Action<DisplayToggleSettings>, mode: DisplayMode): Promise<void> {
+async function apply(a: Action<DisplayModeSettings> | Action<DisplayToggleSettings> | Action<DisplayCycleSettings>, mode: DisplayMode): Promise<void> {
 	if (!a.isKey()) return;
 	const rc = setDisplayMode(mode);
 	if (rc !== 0) {
@@ -67,7 +68,7 @@ async function apply(a: Action<DisplayModeSettings> | Action<DisplayToggleSettin
 }
 
 /** Base for the two keys: tracks visibility for polling and re-renders every visible key. */
-abstract class DisplayKey<T extends DisplayModeSettings | DisplayToggleSettings> extends SingletonAction<T> {
+abstract class DisplayKey<T extends DisplayModeSettings | DisplayToggleSettings | DisplayCycleSettings> extends SingletonAction<T> {
 	protected abstract render(a: Action<T>, s: T): Promise<void>;
 
 	async renderAll(): Promise<void> {
@@ -113,7 +114,7 @@ export class DisplayToggleAction extends DisplayKey<DisplayToggleSettings> {
 		const pair = togglePair(s.modeA, s.modeB);
 		const next = toggleTarget(current, pair);
 		const shown = current ?? (next === pair[0] ? pair[1] : pair[0]);
-		await a.setImage(svgUri(keySvg({ badge: "", swapBadge: true, label: s.label || MODE_LABELS[shown], sub: `→ ${MODE_LABELS[next]}`, selected: -1, display: shown })));
+		await a.setImage(svgUri(keySvg({ badge: "", badgeIcon: "swap", label: s.label || MODE_LABELS[shown], sub: `→ ${MODE_LABELS[next]}`, selected: -1, display: shown })));
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<DisplayToggleSettings>): Promise<void> {
@@ -122,5 +123,29 @@ export class DisplayToggleAction extends DisplayKey<DisplayToggleSettings> {
 	}
 }
 
+/** A key that steps through the ticked projection modes, one per press. */
+@action({ UUID: "com.ehakantas.snaptozones.displaycycle" })
+export class DisplayCycleAction extends DisplayKey<DisplayCycleSettings> {
+	protected async render(a: Action<DisplayCycleSettings>, s: DisplayCycleSettings): Promise<void> {
+		if (!a.isKey()) return;
+		const list = cycleList(s.modes);
+		const shown = current ?? list[0] ?? "extend";
+		const next = list.length >= 2 ? cycleTarget(current, list) : null;
+		await a.setImage(svgUri(keySvg({ badge: "", badgeIcon: "cycle", label: s.label || MODE_LABELS[shown], sub: next ? `→ ${MODE_LABELS[next]}` : "Tick 2+ modes", selected: -1, display: shown })));
+	}
+
+	override async onKeyDown(ev: KeyDownEvent<DisplayCycleSettings>): Promise<void> {
+		const list = cycleList(ev.payload.settings.modes);
+		const next = list.length >= 2 ? cycleTarget(readMode(), list) : null;
+		if (!next) {
+			streamDeck.logger.warn("Display mode cycle: fewer than two modes ticked");
+			if (ev.action.isKey()) await ev.action.showAlert();
+			return;
+		}
+		await apply(ev.action, next);
+	}
+}
+
 export const displayModeAction = new DisplayModeAction();
 export const displayToggleAction = new DisplayToggleAction();
+export const displayCycleAction = new DisplayCycleAction();

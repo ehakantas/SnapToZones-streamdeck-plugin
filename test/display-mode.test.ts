@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { modeFromTopology, togglePair, toggleTarget } from "../src/core/display-mode";
+import { cycleList, cycleTarget, modeFromTopology, togglePair, toggleTarget } from "../src/core/display-mode";
 
 describe("display mode", () => {
 	it("maps topology ids", () => {
@@ -21,5 +21,27 @@ describe("display mode", () => {
 		expect(toggleTarget("clone", pair)).toBe("extend");
 		expect(toggleTarget("internal", pair)).toBe("extend");
 		expect(toggleTarget(null, pair)).toBe("extend");
+	});
+});
+
+describe("display mode cycle", () => {
+	it("keeps ticked modes in Win+P order and defaults to Duplicate and Extend", () => {
+		expect(cycleList(["external", "internal", "extend"])).toEqual(["internal", "extend", "external"]);
+		expect(cycleList(undefined)).toEqual(["clone", "extend"]);
+	});
+
+	it("steps through the ticked modes and wraps around", () => {
+		const list = cycleList(["internal", "clone", "extend"]);
+		expect(cycleTarget("internal", list)).toBe("clone");
+		expect(cycleTarget("clone", list)).toBe("extend");
+		expect(cycleTarget("extend", list)).toBe("internal");
+	});
+
+	it("goes to the next ticked mode after an unticked current mode", () => {
+		const list = cycleList(["internal", "extend"]);
+		expect(cycleTarget("clone", list)).toBe("extend");
+		expect(cycleTarget("external", list)).toBe("internal");
+		expect(cycleTarget(null, list)).toBe("internal");
+		expect(cycleTarget("extend", [])).toBeNull();
 	});
 });

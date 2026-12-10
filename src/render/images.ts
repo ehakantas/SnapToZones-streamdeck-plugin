@@ -52,8 +52,8 @@ export type KeyImage = {
 	display?: DisplayMode;
 	/** Green dot top-right: this mode is on now. */
 	active?: boolean;
-	/** Swap arrows in place of the top-left badge text. */
-	swapBadge?: boolean;
+	/** Swap or cycle arrows in place of the top-left badge text. */
+	badgeIcon?: "swap" | "cycle";
 	/** Small second line under the label. */
 	sub?: string;
 };
@@ -61,7 +61,8 @@ export type KeyImage = {
 /** A 144×144 key image. */
 export function keySvg(k: KeyImage): string {
 	const out: string[] = [`<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">`, `<rect width="144" height="144" fill="#111318"/>`];
-	if (k.swapBadge) out.push(`<path d="M14 16h20M29 11l5 5-5 5M34 30H14M19 25l-5 5 5 5" fill="none" stroke="#9aa3b2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`);
+	if (k.badgeIcon === "cycle") out.push(`<g transform="translate(10 8) scale(0.8)" fill="none" stroke="#9aa3b2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16a12 10 0 0 1 22-5"/><path d="M30 5v6h-6"/><path d="M32 16a12 10 0 0 1-22 5"/><path d="M10 27v-6h6"/></g>`);
+	else if (k.badgeIcon === "swap") out.push(`<path d="M14 16h20M29 11l5 5-5 5M34 30H14M19 25l-5 5 5 5" fill="none" stroke="#9aa3b2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`);
 	else out.push(`<text x="14" y="28" font-family="${FONT}" font-size="20" font-weight="700" fill="#9aa3b2">${esc(k.badge)}</text>`);
 	if (k.active) out.push(`<circle cx="124" cy="20" r="8" fill="#22c55e"/>`);
 	if (k.app) {

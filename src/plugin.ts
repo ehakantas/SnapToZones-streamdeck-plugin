@@ -1,6 +1,6 @@
 import streamDeck from "@elgato/streamdeck";
 
-import { displayModeAction, displayToggleAction } from "./actions/display-mode";
+import { displayCycleAction, displayModeAction, displayToggleAction } from "./actions/display-mode";
 import { NextZoneAction } from "./actions/next-zone";
 import { RestoreSizeAction } from "./actions/restore-size";
 import { SnapToZoneAction } from "./actions/snap-to-zone";
@@ -24,5 +24,6 @@ streamDeck.actions.registerAction(new RestoreSizeAction());
 streamDeck.actions.registerAction(new ZoneDialAction());
 streamDeck.actions.registerAction(displayModeAction);
 streamDeck.actions.registerAction(displayToggleAction);
+streamDeck.actions.registerAction(displayCycleAction);
 
 streamDeck.connect();
